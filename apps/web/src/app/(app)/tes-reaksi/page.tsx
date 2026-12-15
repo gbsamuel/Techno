@@ -16,7 +16,9 @@ import { Orb } from '@/components/nw/Orb';
 import { useEyeCheck } from '@/components/nw/useEyeCheck';
 import { useLocal } from '@/components/nw/useLocal';
 
-const DEMO_MS = 30_000; // mode demo untuk presentasi; hasilnya tidak dipakai Indeks Waras
+// Tes singkat 30 detik (bawaan, atas permintaan tim). PVT-B 3 menit adalah versi yang tervalidasi
+// (Basner dkk. 2011), jadi hanya tes lengkap yang dipakai untuk garis dasar dan menghitung Tenaga.
+const DEMO_MS = 30_000;
 const TIMEOUT_MS = 30_000; // stimulus hilang sendiri bila tidak diketuk
 
 export interface TesHasil {
@@ -64,7 +66,7 @@ function Pratinjau({ stream }: { stream: MediaStream }) {
 export default function TesReaksiPage() {
   const [phase, setPhase] = useState<Phase>('intro');
   const [pakaiKamera, setPakaiKamera] = useState(true);
-  const [demo, setDemo] = useState(false);
+  const [demo, setDemo] = useState(true);
   const [show, setShow] = useState(false);
   const [counter, setCounter] = useState(0);
   const [lastRt, setLastRt] = useState<number | null>(null);
@@ -204,7 +206,7 @@ export default function TesReaksiPage() {
           </div>
           <h1 className="mt-8 px-1 text-[30px] font-extrabold leading-[1.1] tracking-[-0.035em]">Tes Reaksi + Cek Mata</h1>
           <p className="mt-3 px-1 text-[16px] leading-[1.55] text-ink-2">
-            Ketuk layar secepatnya setiap kali aku muncul. Tesnya 3 menit, biar hasilnya bisa dibandingkan dari hari ke hari.
+            Ketuk layar secepatnya setiap kali aku muncul. Sambil itu kamera melihat seberapa sering matamu terpejam.
           </p>
 
           <div className="nw-glass mt-6 flex flex-col overflow-hidden rounded-[22px]">
@@ -215,13 +217,30 @@ export default function TesReaksiPage() {
               </span>
               <input type="checkbox" checked={pakaiKamera} onChange={(e) => setPakaiKamera(e.target.checked)} className="h-6 w-6 accent-[#123B2E]" />
             </label>
-            <label className="flex min-h-[64px] cursor-pointer items-center gap-4 px-5">
-              <span className="flex-1">
-                <span className="block text-[16px] font-bold">Mode demo 30 detik</span>
-                <span className="block text-[13px] text-sub">Untuk presentasi. Hasilnya tidak dipakai menghitung Tenaga.</span>
-              </span>
-              <input type="checkbox" checked={demo} onChange={(e) => setDemo(e.target.checked)} className="h-6 w-6 accent-[#123B2E]" />
-            </label>
+            <div className="px-5 py-4">
+              <p className="text-[16px] font-bold">Lama tes</p>
+              <div className="mt-3 grid grid-cols-2 gap-2" role="radiogroup" aria-label="Lama tes">
+                {[
+                  { v: true, judul: '30 detik', ket: 'Cepat' },
+                  { v: false, judul: '3 menit', ket: 'Lebih akurat' },
+                ].map((o) => (
+                  <button
+                    key={o.judul}
+                    type="button"
+                    role="radio"
+                    aria-checked={demo === o.v}
+                    onClick={() => setDemo(o.v)}
+                    className={`nw-press rounded-2xl px-4 py-3 text-left ${demo === o.v ? 'bg-brand text-white' : 'bg-black/[.04]'}`}
+                  >
+                    <span className="block text-[17px] font-extrabold">{o.judul}</span>
+                    <span className={`block text-[13px] ${demo === o.v ? 'text-lime' : 'text-sub'}`}>{o.ket}</span>
+                  </button>
+                ))}
+              </div>
+              <p className="mt-2 text-[13px] text-sub">
+                {demo ? 'Hasil tes 30 detik cuma untuk lihat kondisi sekarang, belum dipakai menghitung Tenaga.' : 'Tes 3 menit dipakai untuk garis dasar dan menghitung Tenaga.'}
+              </p>
+            </div>
           </div>
 
           <div className="flex-1" />
@@ -240,7 +259,7 @@ export default function TesReaksiPage() {
             <div className="h-full rounded-full bg-lime" style={{ width: `${left * 100}%` }} />
           </div>
           <p className="mt-3 text-center text-[14px] font-semibold text-white/70">
-            {demo ? 'Mode demo · ' : ''}Ketuk saat aku muncul. Di laptop, tekan spasi.
+            {demo ? 'Tes 30 detik · ' : ''}Ketuk saat aku muncul. Di laptop, tekan spasi.
           </p>
 
           <button
@@ -293,7 +312,7 @@ export default function TesReaksiPage() {
           </div>
           <h1 className="mt-8 px-1 text-[30px] font-extrabold leading-[1.1] tracking-[-0.035em]">Tes selesai.</h1>
           <p className="mt-2 px-1 text-[16px] leading-[1.5] text-sub">
-            {hasil.demo ? 'Ini hasil mode demo, tidak dipakai menghitung Tenaga.' : `Garis dasarmu terbentuk setelah ${MIN_BASELINE_SAMPLES} kali tes (sekarang ${Math.min(baselineCount, MIN_BASELINE_SAMPLES)}). Setelah itu hasil tes ikut menentukan Tenaga.`}
+            {hasil.demo ? 'Ini hasil tes 30 detik, belum dipakai menghitung Tenaga. Pilih 3 menit kalau mau ikut dihitung.' : `Garis dasarmu terbentuk setelah ${MIN_BASELINE_SAMPLES} kali tes (sekarang ${Math.min(baselineCount, MIN_BASELINE_SAMPLES)}). Setelah itu hasil tes ikut menentukan Tenaga.`}
           </p>
           <div className="nw-glass mt-6 grid grid-cols-3 overflow-hidden rounded-[22px]">
             {[

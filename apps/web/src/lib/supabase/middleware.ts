@@ -12,6 +12,7 @@ const PROTECTED_PREFIXES = [
   '/lega',
   '/profil',
   '/komunitas',
+  '/api/push',
 ];
 
 function isProtectedPath(pathname: string): boolean {

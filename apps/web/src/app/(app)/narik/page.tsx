@@ -5,6 +5,15 @@ import Link from 'next/link';
 import { KawanMotor, KawanSays } from '@/components/nw/Brand';
 import { Orb, type OrbMood, type OrbTone } from '@/components/nw/Orb';
 import { useLocal, useNow } from '@/components/nw/useLocal';
+import { jadwalkanPushSimulasi, tandaiSesiNarik, type PushSiap } from '@/components/nw/pushHp';
+
+const PUSH_TEKS: Record<PushSiap, string> = {
+  ok: 'Notifikasi HP aktif. Coba tutup browsernya, peringatan tetap muncul.',
+  'tidak-didukung': 'Browser ini belum bisa notifikasi HP. Di iPhone, pasang dulu ke layar utama.',
+  ditolak: 'Izin notifikasi ditolak. Bisa diizinkan lagi di pengaturan browser.',
+  'belum-diatur': 'Notifikasi HP belum diatur di server.',
+  gagal: 'Gagal menyalakan notifikasi HP. Coba lagi.',
+};
 
 // Dokumen: peringatan di 3,5 jam dan 4 jam narik tanpa jeda.
 const PERINGATAN = 3.5 * 3600;
@@ -51,6 +60,22 @@ export default function NarikPage() {
   const now = useNow(250);
   const [notif, setNotif] = useState<keyof typeof NOTIF | null>(null);
   const terkirim = useRef<Set<string>>(new Set());
+  const [pushAktif, setPushAktif] = useLocal<boolean>('push-aktif', false);
+  const [pushInfo, setPushInfo] = useState<PushSiap | null>(null);
+  const [pushProses, setPushProses] = useState(false);
+
+  // Service worker memakai ini untuk mengabaikan peringatan dari sesi narik yang sudah lewat.
+  useEffect(() => {
+    if (ready) void tandaiSesiNarik(start);
+  }, [ready, start]);
+
+  const nyalakanPush = async (mulai: number) => {
+    setPushProses(true);
+    const hasil = await jadwalkanPushSimulasi(mulai);
+    setPushProses(false);
+    setPushInfo(hasil);
+    setPushAktif(hasil === 'ok');
+  };
 
   useEffect(() => {
     if (ready && start === null) setStart(Date.now());
@@ -181,11 +206,33 @@ export default function NarikPage() {
           Simulasi demo: 1 menit = 4 jam
         </label>
         {sim && (
-          <button type="button" onClick={() => { terkirim.current.clear(); setNotif(null); setStart(Date.now()); }} className="shrink-0 text-[14px] font-bold text-lime">
+          <button type="button" onClick={() => {
+              const baru = Date.now();
+              terkirim.current.clear();
+              setNotif(null);
+              setStart(baru);
+              if (pushAktif) void nyalakanPush(baru);
+            }} className="shrink-0 text-[14px] font-bold text-lime">
             Ulang
           </button>
         )}
       </div>
+
+      {sim && (
+        <div className="mt-3 rounded-[18px] bg-white/[.08] px-4 py-3">
+          <button
+            type="button"
+            disabled={pushProses || !start}
+            onClick={() => start && void nyalakanPush(start)}
+            className="nw-btn h-11 w-full bg-white text-[15px] text-brand disabled:opacity-60"
+          >
+            {pushProses ? 'Menyalakan…' : pushAktif ? 'Kirim ulang ke HP untuk sesi ini' : 'Nyalakan notifikasi HP'}
+          </button>
+          <p className="mt-2 text-[13px] leading-snug text-white/70" aria-live="polite">
+            {pushInfo ? PUSH_TEKS[pushInfo] : 'Supaya peringatan muncul di layar HP walau browser ditutup.'}
+          </p>
+        </div>
+      )}
 
       <div className="flex-1" />
       <KawanSays tone={st.tone} mood={st.mood} size={44} dark className="mb-5 mt-6">

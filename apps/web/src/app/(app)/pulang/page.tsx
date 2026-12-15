@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Orb } from '@/components/nw/Orb';
 import { KawanMotor, KawanSays } from '@/components/nw/Brand';
 import { useLocal, useNow } from '@/components/nw/useLocal';
+import { tandaiSesiNarik } from '@/components/nw/pushHp';
 
 // Pulang Tenang (dokumen 7.2): rekap tanpa uang, napas 30 detik, kalimat penutup, lalu aplikasi diam.
 const REKAP = [
@@ -19,6 +20,7 @@ function resetHari() {
   for (const k of ['narik-mulai', 'istirahat-mulai', 'cek-kss', 'cek-tidur', 'cek-mood', 'cek-pemicu', 'cek-berat']) {
     window.localStorage.removeItem('nw:' + k);
   }
+  void tandaiSesiNarik(null);
 }
 
 /** Adegan senja: jalan pulang dengan Kawan Waras bermotor menuju rumah (gambar sendiri, SVG). */

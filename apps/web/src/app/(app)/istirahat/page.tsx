@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Orb } from '@/components/nw/Orb';
 import { KawanSays } from '@/components/nw/Brand';
 import { useLocal, useNow } from '@/components/nw/useLocal';
+import { tandaiSesiNarik } from '@/components/nw/pushHp';
 
 // Istirahat Beneran (dokumen 7.2): 15 menit, layar tenang, hitung mundur, Jeda Napas opsional, getar saat selesai.
 const LAMA = 15 * 60;
@@ -34,6 +35,11 @@ export default function IstirahatPage() {
     // hanya saat pertama dibuka
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready]);
+
+  // Lagi istirahat: peringatan narik yang masih terjadwal tidak perlu muncul.
+  useEffect(() => {
+    void tandaiSesiNarik(null);
+  }, []);
 
   const lewat = ready && mulai ? Math.floor((now - mulai) / 1000) : 0;
   const sisa = Math.max(0, lama - lewat);
