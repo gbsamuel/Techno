@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Orb } from '@/components/nw/Orb';
 import { KawanMotor, KawanSays } from '@/components/nw/Brand';
-import { useNow } from '@/components/nw/useLocal';
+import { useLocal, useNow } from '@/components/nw/useLocal';
 
 // Pulang Tenang (dokumen 7.2): rekap tanpa uang, napas 30 detik, kalimat penutup, lalu aplikasi diam.
 const REKAP = [
@@ -16,7 +16,7 @@ const REKAP = [
 const NAPAS_DETIK = 30;
 
 function resetHari() {
-  for (const k of ['narik-mulai', 'istirahat-mulai', 'cek-kss', 'cek-tidur', 'cek-mood', 'cek-pemicu']) {
+  for (const k of ['narik-mulai', 'istirahat-mulai', 'cek-kss', 'cek-tidur', 'cek-mood', 'cek-pemicu', 'cek-berat']) {
     window.localStorage.removeItem('nw:' + k);
   }
 }
@@ -69,6 +69,8 @@ function Senja() {
 
 export default function PulangPage() {
   const [mulai, setMulai] = useState<number | null>(null);
+  // Jam berangkat diatur di Profil (dokumen: Profil → jam berangkat), jadi ikut juga untuk yang narik malam.
+  const [berangkat] = useLocal<string>('jam-berangkat', '06:30');
   const now = useNow(250);
 
   const lewat = mulai !== null ? Math.max(0, (now - mulai) / 1000) : 0;
@@ -87,7 +89,7 @@ export default function PulangPage() {
       <div className="relative -mt-6 flex flex-1 flex-col rounded-t-[32px] bg-[#F3E6DC] px-5 pb-8 pt-7 lg:px-[calc(50%-260px)]">
         <span className="self-start rounded-full bg-[#7A3E4E] px-3 py-1.5 text-[13px] font-bold text-white">Pulang Tenang</span>
         <h1 className="mt-4 px-1 text-[36px] font-extrabold leading-[1.04] tracking-[-0.035em] text-[#3B2230]">Hari ini udah cukup.</h1>
-        <p className="mt-2 px-1 text-[17px] leading-[1.45] text-[#6B4B57]">Pulang, makan, tidur. Besok mulai 06.30.</p>
+        <p className="mt-2 px-1 text-[17px] leading-[1.45] text-[#6B4B57]">Pulang, makan, tidur. Narik lagi jam {berangkat.replace(':', '.')}.</p>
 
         <div className="mt-6 grid grid-cols-2 gap-3">
           {REKAP.map((r) => (

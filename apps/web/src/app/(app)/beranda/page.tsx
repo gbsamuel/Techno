@@ -146,11 +146,11 @@ export default function BerandaPage() {
                 <Orb size={112} tone="lime" face="happy" shadow style={{ animation: 'nw-float 3s ease-in-out infinite alternate' }} />
                 <div className="nw-bubble min-w-0 flex-1 rounded-[22px] border border-white/12 bg-white/10 px-5 py-4 sm:before:block before:hidden">
                   <p className="text-[19px] font-bold leading-snug tracking-[-0.01em]">Halo, {shortName}! Cek kondisimu dulu, ya.</p>
-                  <p className="mt-1.5 text-[15px] leading-[1.5] text-white/75">Empat pertanyaan singkat, sekitar 20 detik. Habis itu aku bantu atur kapan istirahat.</p>
+                  <p className="mt-1.5 text-[15px] leading-[1.5] text-white/75">Beberapa pertanyaan singkat, sekitar 20 detik. Habis itu aku bantu atur kapan istirahat.</p>
                 </div>
               </div>
               <ol className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                {['Tidur semalam', 'Ngantuk', 'Suasana hati', 'Yang dipikirin'].map((x, i) => (
+                {['Tidur terakhir', 'Ngantuk', 'Suasana hati', 'Hari kemarin'].map((x, i) => (
                   <li key={x} className="flex items-center gap-2.5 rounded-2xl bg-white/[.07] px-3 py-3">
                     <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-lime text-[13px] font-extrabold text-brand">{i + 1}</span>
                     <span className="text-[13px] font-semibold leading-tight text-white/85">{x}</span>

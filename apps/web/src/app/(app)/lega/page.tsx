@@ -171,9 +171,19 @@ export default function LegaPage() {
               <Orb size={40} tone="lime" face="calm" />
               <p className="text-[17px] font-bold tracking-[-0.01em]">Butuh teman bicara sekarang?</p>
             </div>
-            <a href="tel:119" className="nw-btn nw-btn-lime h-12 justify-between gap-3 px-5 text-[16px]">
-              Healing119
-              <span className="text-[14px] font-semibold text-brand/70">Telepon 119, lalu tekan 8</span>
+            {/* wa.me tanpa nomor membuka WhatsApp dengan pilihan kontak; pesan sudah terisi, tetap bisa diubah. */}
+            <a
+              href={`https://wa.me/?text=${encodeURIComponent('Lagi capek dan pengen ngobrol sebentar. Bisa telepon aku?')}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="nw-btn nw-btn-lime h-12 justify-between gap-3 px-5 text-[16px]"
+            >
+              <span className="whitespace-nowrap">Hubungi keluarga</span>
+              <span className="whitespace-nowrap text-[14px] font-semibold text-brand/70">WhatsApp</span>
+            </a>
+            <a href="tel:119" className="nw-btn h-11 justify-between gap-3 border border-white/20 bg-white/10 px-5 text-[15px] text-white">
+              <span className="whitespace-nowrap">Healing119</span>
+              <span className="text-right text-[13px] font-semibold text-white/65">Telepon 119, lalu tekan 8</span>
             </a>
             <p className="text-[14px] leading-[1.45] text-white/70">Bisa juga hubungi teman, paguyuban, atau puskesmas terdekat.</p>
           </section>

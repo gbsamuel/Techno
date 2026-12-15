@@ -31,6 +31,12 @@ const SUASANA: { label: string; tone: OrbTone; mood: OrbMood }[] = [
   { label: 'Sangat tertekan', tone: 'calm', mood: 'sad' },
 ];
 const SLOT = 150; // lebar tiap karakter di pemilih suasana hati
+// Dokumen 7.1: "(opsional) kemarin berat/ringan + pemicu". Ditanya sebagai "hari narik terakhir"
+// supaya tetap pas untuk yang narik malam.
+const BERAT: { label: string; tone: OrbTone; mood: OrbMood }[] = [
+  { label: 'Ringan', tone: 'lime', mood: 'happy' },
+  { label: 'Berat', tone: 'dusk', mood: 'tired' },
+];
 const PEMICU = ['Order sepi', 'Akun anyep', 'Target', 'Utang', 'Keluarga', 'Badan sakit', 'Nggak ada'];
 
 /** Pemilih suasana hati: geser kiri/kanan atau ketuk karakter di samping. */
@@ -122,6 +128,7 @@ export default function CekWarasPage() {
   const [, setKss] = useLocal<number | null>('cek-kss', null);
   const [, setMood] = useLocal<number | null>('cek-mood', null);
   const [, setPemicu] = useLocal<string | null>('cek-pemicu', null);
+  const [, setBerat] = useLocal<string | null>('cek-berat', null);
 
   const next = () => setStep((s) => s + 1);
   const tip =
@@ -135,15 +142,15 @@ export default function CekWarasPage() {
         <Link href="/beranda" aria-label="Tutup" className="nw-press nw-glass grid h-10 w-10 place-items-center rounded-full">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </Link>
-        <div className="flex gap-1.5" aria-label={`Langkah ${step + 1} dari 4`}>
-          {[0, 1, 2, 3].map((i) => (
+        <div className="flex gap-1.5" aria-label={`Langkah ${step + 1} dari 5`}>
+          {[0, 1, 2, 3, 4].map((i) => (
             <span key={i} className={`h-1 w-7 rounded-full transition-colors duration-300 ${i <= step ? 'bg-brand' : 'bg-black/10'}`} />
           ))}
         </div>
         <span className="w-10" />
       </div>
 
-      {(step === 0 || step === 3) && (
+      {(step === 0 || step === 4) && (
         <div className="mt-8 flex justify-center">
           <Orb
             size={96}
@@ -155,11 +162,12 @@ export default function CekWarasPage() {
         </div>
       )}
 
-      <p className="mt-8 px-1 text-[13px] font-medium text-sub">Langkah {step + 1} dari 4</p>
+      <p className="mt-8 px-1 text-[13px] font-medium text-sub">Langkah {step + 1} dari 5</p>
 
       {step === 0 && (
         <div key="s0" className="nw-anim-in mt-1 flex flex-col">
-          <h1 className={title}>Semalam tidur berapa jam?</h1>
+          <h1 className={title}>Tidur terakhirmu berapa jam?</h1>
+          <p className="mt-2 px-1 text-[15px] text-sub">Tidur malam atau siang, yang terakhir sebelum narik.</p>
           <div className="nw-glass mt-6 overflow-hidden rounded-[22px]">
             {TIDUR.map((t, i) => (
               <Row key={t} last={i === TIDUR.length - 1} onClick={() => { setTidur(i); next(); }}>{t}</Row>
@@ -215,7 +223,7 @@ export default function CekWarasPage() {
 
       {step === 2 && (
         <div key="s2" className="nw-anim-in mt-1 flex flex-1 flex-col">
-          <h1 className={title}>Gimana perasaanmu pagi ini?</h1>
+          <h1 className={title}>Gimana perasaanmu sekarang?</h1>
           <p className="mt-2 px-1 text-[15px] text-sub">Geser untuk memilih.</p>
           <div className="mt-6">
             <MoodPicker value={moodPick} onChange={setMoodPick} />
@@ -233,6 +241,30 @@ export default function CekWarasPage() {
       )}
 
       {step === 3 && (
+        <div key="s3b" className="nw-anim-in mt-1 flex flex-1 flex-col">
+          <h1 className={title}>Hari narik terakhir, rasanya gimana?</h1>
+          <p className="mt-2 px-1 text-[15px] text-sub">Boleh dilewati.</p>
+          <div className="mt-6 grid grid-cols-2 gap-3">
+            {BERAT.map((b) => (
+              <button
+                key={b.label}
+                type="button"
+                onClick={() => { setBerat(b.label.toLowerCase()); next(); }}
+                className="nw-press nw-glass flex flex-col items-center gap-3 rounded-[24px] py-6"
+              >
+                <Orb size={72} tone={b.tone} face={b.mood} />
+                <span className="text-[18px] font-bold">{b.label}</span>
+              </button>
+            ))}
+          </div>
+          <div className="flex-1" />
+          <button type="button" onClick={() => { setBerat(null); next(); }} className="nw-btn nw-glass mt-6 h-[56px] text-[17px]">
+            Lewati
+          </button>
+        </div>
+      )}
+
+      {step === 4 && (
         <div key="s3" className="nw-anim-in mt-1 flex flex-col">
           <h1 className={title}>Lagi kepikiran apa?</h1>
           <div className="mt-6 flex flex-wrap gap-2">
