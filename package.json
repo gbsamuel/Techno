@@ -10,7 +10,7 @@
   },
   "scripts": {
     "dev": "pnpm --filter @narik-waras/web dev",
-    "build": "pnpm --filter @narik-waras/models build && pnpm --filter @narik-waras/ui build && pnpm --filter @narik-waras/web build",
+    "build": "pnpm --filter @narik-waras/web build",
     "lint": "pnpm -r lint",
     "test": "pnpm --filter @narik-waras/models test",
     "typecheck": "pnpm -r typecheck"
