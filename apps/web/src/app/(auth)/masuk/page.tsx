@@ -42,14 +42,8 @@ export default async function MasukPage({ searchParams }: MasukPageProps) {
           <p className="mt-2 max-w-[320px] text-[15px] leading-[1.5] text-sub">Simpan jadwal dan pantau kondisi lelahmu dengan aman.</p>
         </div>
 
-        {localMode && (
-          <p className="nw-glass mt-6 rounded-[18px] px-4 py-3 text-[13px] leading-[1.45] text-sub">
-            Mode lokal aktif. Pakai akun demo di bawah untuk masuk tanpa Supabase.
-          </p>
-        )}
-
         <div className="mt-6">
-          <LoginPanel initialError={params.error} nextPath={params.next} />
+          <LoginPanel initialError={params.error} nextPath={params.next} demoOnly={localMode} />
         </div>
       </div>
     </div>

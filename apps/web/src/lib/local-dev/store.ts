@@ -47,13 +47,19 @@ export function isSupabaseConfigured(): boolean {
 }
 
 /**
- * Mode database lokal hanya aktif di development ketika env Supabase belum diisi.
+ * Mode demo aktif selama env Supabase belum diisi (development maupun deploy, mis. Vercel).
+ * Di development profil disimpan di .local-db/; di deploy cukup profil contoh di memori,
+ * karena sistem file server tidak bisa ditulis. Data harian pengguna tetap di browser (localStorage).
+ * Begitu env Supabase diisi, mode ini mati sendiri dan login Supabase yang dipakai.
  */
 export function isLocalDevDbActive(): boolean {
-  return process.env.NODE_ENV === 'development' && !isSupabaseConfigured();
+  return !isSupabaseConfigured();
 }
 
 function readOrInitDb(): LocalDevDatabase {
+  if (process.env.NODE_ENV !== 'development') {
+    return { profiles: SEED_PROFILES };
+  }
   if (!fs.existsSync(DB_DIR)) {
     fs.mkdirSync(DB_DIR, { recursive: true });
   }

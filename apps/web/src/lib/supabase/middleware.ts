@@ -26,8 +26,8 @@ export async function updateSession(request: NextRequest) {
     process.env.SUPABASE_ANON_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
   if (!url || !anonKey) {
-    // Mode database lokal (khusus development saat Supabase belum disiapkan)
-    if (process.env.NODE_ENV === 'development') {
+    // Mode demo (Supabase belum disiapkan): cukup cek cookie sesi demo.
+    {
       const hasLocalSession = Boolean(
         request.cookies.get(LOCAL_SESSION_COOKIE)?.value
       );
@@ -39,14 +39,6 @@ export async function updateSession(request: NextRequest) {
       }
       return NextResponse.next({ request });
     }
-
-    if (isProtectedPath(request.nextUrl.pathname)) {
-      const redirectUrl = request.nextUrl.clone();
-      redirectUrl.pathname = '/masuk';
-      redirectUrl.searchParams.set('error', 'env_missing');
-      return NextResponse.redirect(redirectUrl);
-    }
-    return NextResponse.next({ request });
   }
 
   let response = NextResponse.next({ request });

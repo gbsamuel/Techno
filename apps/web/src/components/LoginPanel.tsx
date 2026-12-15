@@ -8,9 +8,11 @@ import { hasPublicSupabaseEnv } from '@/lib/supabase/env';
 interface LoginPanelProps {
   initialError?: string;
   nextPath?: string;
+  /** Mode demo (Supabase belum diisi): sembunyikan login Google & email yang belum bisa jalan. */
+  demoOnly?: boolean;
 }
 
-export function LoginPanel({ initialError, nextPath }: LoginPanelProps) {
+export function LoginPanel({ initialError, nextPath, demoOnly = false }: LoginPanelProps) {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [loadingAction, setLoadingAction] = useState<string | null>(null);
@@ -155,6 +157,7 @@ export function LoginPanel({ initialError, nextPath }: LoginPanelProps) {
         </button>
       </div>
 
+      {!demoOnly && (<>
       <div className="flex items-center gap-3 px-1 text-[13px] text-faint">
         <span className="h-px flex-1 bg-hair" />
         <span>atau pakai akunmu</span>
@@ -181,6 +184,7 @@ export function LoginPanel({ initialError, nextPath }: LoginPanelProps) {
           {loadingAction === 'email' ? 'Mengirim link...' : 'Kirim link masuk ke email'}
         </button>
       </form>
+      </>)}
     </div>
   );
 }
