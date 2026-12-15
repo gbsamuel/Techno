@@ -38,8 +38,28 @@ const EYE_TEXT: Record<string, string> = {
   running: 'Mata terbaca',
   'no-face': 'Wajah belum terlihat, dekatkan HP',
   denied: 'Kamera tidak diizinkan. Tes Reaksi tetap jalan.',
+  insecure: 'Kamera butuh alamat https://. Tes Reaksi tetap jalan.',
   error: 'Kamera tidak tersedia di sini. Tes Reaksi tetap jalan.',
 };
+
+/** Pratinjau kamera kecil (dicerminkan) supaya pengemudi tahu wajahnya terlihat. Tidak direkam. */
+function Pratinjau({ stream }: { stream: MediaStream }) {
+  return (
+    <video
+      ref={(el) => {
+        if (el && el.srcObject !== stream) {
+          el.srcObject = stream;
+          void el.play().catch(() => {});
+        }
+      }}
+      autoPlay
+      playsInline
+      muted
+      aria-label="Pratinjau kamera"
+      className="h-14 w-14 shrink-0 -scale-x-100 rounded-full border-2 border-lime object-cover"
+    />
+  );
+}
 
 export default function TesReaksiPage() {
   const [phase, setPhase] = useState<Phase>('intro');
@@ -173,7 +193,6 @@ export default function TesReaksiPage() {
 
   return (
     <div className={`flex min-h-dvh flex-1 flex-col ${phase === 'run' ? 'nw-brand-panel text-white' : 'nw-ambient'}`}>
-      <video ref={eye.videoRef} playsInline muted className="hidden" aria-hidden="true" />
 
       {phase === 'intro' && (
         <div className="nw-anim-in flex flex-1 flex-col px-5 pb-8 pt-14 lg:px-[calc(50%-260px)]">
@@ -247,7 +266,7 @@ export default function TesReaksiPage() {
 
           {pakaiKamera && (
             <div className="nw-glass-dark mt-4 flex items-center gap-4 rounded-[22px] p-4">
-              <Orb size={40} tone="calm" face={eye.openness < 0.2 ? 'calm' : 'neutral'} />
+              {eye.stream ? <Pratinjau stream={eye.stream} /> : <Orb size={40} tone="calm" face={eye.openness < 0.2 ? 'calm' : 'neutral'} />}
               <div className="flex-1">
                 <p className="text-[13px] font-semibold text-white/80">{eye.simulated && eye.status === 'running' ? 'Simulasi meter mata, bukan kamera asli' : EYE_TEXT[eye.status]}</p>
                 <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/15" aria-label="Meter mata terbuka">
